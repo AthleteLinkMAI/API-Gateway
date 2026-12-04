@@ -74,6 +74,8 @@ func TestAllServiceOperationRoutes(t *testing.T) {
 		{http.MethodPost, "/api/v1/results", "game"},
 		{http.MethodGet, "/api/v1/voting/123e4567-e89b-42d3-a456-426614174001", "game"},
 		{http.MethodGet, "/api/v1/results/by-request/123e4567-e89b-42d3-a456-426614174001", "game"},
+		{http.MethodGet, "/api/v1/results/disputed", "game"},
+		{http.MethodPost, "/api/v1/results/123e4567-e89b-42d3-a456-426614174001/resolution", "game"},
 		{http.MethodGet, "/api/v1/rank-tiers", "game"},
 		{http.MethodGet, "/api/v1/players/123e4567-e89b-42d3-a456-426614174001", "game"},
 		{http.MethodGet, "/api/v1/players/123e4567-e89b-42d3-a456-426614174001/sports/123e4567-e89b-42d3-a456-426614174001", "game"},
@@ -96,8 +98,8 @@ func TestAllServiceOperationRoutes(t *testing.T) {
 		{http.MethodGet, "/api/v1/players", "game"},
 		{http.MethodGet, "/api/v1/players/", "game"},
 	}
-	if len(tests) != 69 {
-		t.Fatalf("operation cases = %d, want 69", len(tests))
+	if len(tests) != 71 {
+		t.Fatalf("operation cases = %d, want 71", len(tests))
 	}
 
 	for _, tc := range tests {

@@ -146,6 +146,7 @@ func TestTrustedHeadersAndPayloadAcrossServices(t *testing.T) {
 		{"POST", "/api/v1/ban", "/api/v1/ban", "X-User-Id", true},
 		{"GET", "/api/v1/ban/a%2Bb%40example.com", "/api/v1/ban/a%2Bb%40example.com", "X-User-Id", false},
 		{"POST", "/api/v1/message/chat", "/api/v1/message/chat", "X-User-Id", false},
+		{"GET", "/api/v1/message/activity-request/123e4567-e89b-42d3-a456-426614174001", "/api/v1/message/activity-request/123e4567-e89b-42d3-a456-426614174001", "X-User-Id", true},
 		{"GET", "/api/v1/report/all", "/api/v1/report/all", "X-User-Id", true},
 		{"DELETE", "/api/v1/report/other-user", "/api/v1/report/other-user", "X-User-Id", true},
 		{"POST", "/api/v1/results", "/api/v1/results", "X-User-Id", false},
