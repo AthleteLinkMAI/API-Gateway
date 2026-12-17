@@ -95,7 +95,7 @@ ruby scripts/build_standalone_swagger.rb --check
 
 [.gitlab-ci.yml](.gitlab-ci.yml) выполняет `go test ./...` в merge request и в `main`.
 В `main` затем собирается образ `kekishev/athlete-link-api-gateway:latest` и
-публикуется в Docker Hub. Ручная задача `deploy-job` скачивает его на сервере и
-пересоздаёт только контейнер `api-gateway`. Нужны переменные GitLab `DOCKERHUB_LOGIN`,
-`DOCKERHUB_PASSWORD`, `SSH_REMOTE_HOST` и `SSH_PRIVATE_KEY` (см.
-[репозиторий документации](https://gitlab.com/team-anonyms/athelete-link/documentation#gitlab-cicd-variables)).
+публикуется в Docker Hub. После этого автоматически запускается `deploy-job`: он
+скачивает образ на сервере и пересоздаёт только контейнер `api-gateway`. Нужны
+переменные GitLab `DOCKERHUB_LOGIN`, `DOCKERHUB_PASSWORD`, `SSH_REMOTE_HOST` и
+`SSH_PRIVATE_KEY` (см. [репозиторий документации](https://gitlab.com/team-anonyms/athelete-link/documentation#gitlab-cicd-variables)).
