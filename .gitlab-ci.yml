@@ -64,11 +64,9 @@ deploy-job:
   extends: .deploy_template
   script:
     - ssh -i ~/.ssh/id_ed25519 root@$SSH_REMOTE_HOST "
-      cd /root/projects/athletelink &&
-      docker stop  athletelink-backend-api-gateway-1 || true &&
-      docker rm    athletelink-backend-api-gateway-1 || true &&
-      docker image rm $IMAGE_NAME:latest || true &&
-      docker compose up -d
+      cd /project/athletelink &&
+      docker compose pull api-gateway &&
+      docker compose up -d --no-deps api-gateway
       "
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
