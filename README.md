@@ -4,6 +4,12 @@ HTTP-прокси для Auth, Profile, Request/Core, Game и Chat. Gateway пр
 отзыв токена и бан пользователя, затем передаёт доверенную идентичность сервису.
 Бизнес-права и проверка полезной нагрузки принадлежат целевому сервису.
 
+Gateway — единственная публичная точка входа бэкенда: Frontend отправляет все
+запросы сюда, а Gateway по HTTP пересылает их в Auth, Profile, Request, Game и Chat.
+Redis Gateway делит с Auth: Auth записывает туда отозванные токены и баны, Gateway
+их читает. Kafka и Notification service Gateway не использует. Схемы архитектуры
+и баз данных находятся в [репозитории документации](https://gitlab.com/team-anonyms/athelete-link/documentation).
+
 - [Поведение прокси и авторизации](docs/PROXY.md)
 - [Публичный OpenAPI](docs/contracts/gateway-openapi.yaml)
 - [Конфигурация окружения](.env.example)
@@ -28,12 +34,20 @@ HTTP-прокси для Auth, Profile, Request/Core, Game и Chat. Gateway пр
 Для каждого сервиса доступны `GATEWAY_<SERVICE>_TIMEOUT` и обязательный
 `GATEWAY_<SERVICE>_HEALTH_URL`. Тайм-аут прокси по умолчанию составляет 10 секунд
 и должен быть меньше `GATEWAY_WRITE_TIMEOUT`. Health URL задаются независимо
-от origin сервиса. В примере указан контрактный health Auth, остальные пути
-нужно задать для своего окружения.
+от origin сервиса. В `.env.example` указаны те же health URL, что и в docker compose
+всего приложения: `/api/v1/health` у Auth и `/api/v1/v3/api-docs` у остальных.
+Браузерные запросы с `localhost` разрешены всегда, другие origin перечисляются
+через запятую в `GATEWAY_CORS_ORIGINS`.
 
 ```sh
+cp .env.example .env       # задайте REDIS_PASSWORD и JWT_SECRET
+set -a; . ./.env; set +a   # bash: загрузить переменные из .env
 go run ./cmd/gateway
 ```
+
+Целевые сервисы запускаются по инструкциям из их README, каждый на своём порту
+из таблицы. Можно поднять и всё приложение из репозитория документации: там Gateway
+уже настроен и доступен на `127.0.0.1:18080`.
 
 Gateway слушает `:8080` по умолчанию. `/healthz` проверяет процесс. `/readyz`
 проверяет Redis и HTTP 200 от всех пяти health URL в пределах одного
@@ -76,3 +90,12 @@ ruby scripts/build_standalone_swagger.rb --check
 интерфейса в одном файле. Для запросов из него укажите
 `?gateway=https://your-gateway-origin` в URL страницы. Ресурсы Swagger UI и лицензии
 хранятся в `docs/swagger-ui/`.
+
+## CI/CD
+
+[.gitlab-ci.yml](.gitlab-ci.yml) выполняет `go test ./...` в merge request и в `main`.
+В `main` затем собирается образ `kekishev/athlete-link-api-gateway:latest` и
+публикуется в Docker Hub. Ручная задача `deploy-job` скачивает его на сервере и
+пересоздаёт только контейнер `api-gateway`. Нужны переменные GitLab `DOCKERHUB_LOGIN`,
+`DOCKERHUB_PASSWORD`, `SSH_REMOTE_HOST` и `SSH_PRIVATE_KEY` (см.
+[репозиторий документации](https://gitlab.com/team-anonyms/athelete-link/documentation#gitlab-cicd-variables)).
